@@ -1,0 +1,8 @@
+# local run artifacts
+*.db
+*.db-journal
+fx.json
+clinical.db
+__pycache__/
+# the hackathon data set is not uploaded
+data/
