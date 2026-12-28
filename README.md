@@ -2,93 +2,68 @@
 
 Dumroo Hackathon 2026, Problem 3.
 
-Turns the four raw CSV files into one clean, auditable SQLite store and answers the
-question the brief asks:
+**The question.** How many patients aged 18 or over when they started metformin, with type 2 diabetes, had at least one HbA1c above 5.7% after their first metformin date?
 
-> How many patients aged 18 or over when they started metformin, with type 2
-> diabetes, had at least one HbA1c above 5.7% after their first metformin date?
+**The answer on the supplied data set is 66 patients.**
 
-**Answer on the supplied data set: 66.**
+Reproduce it with the four CSV files from the problem statement:
 
-## Run it
-
-```bash
+```
 python3 pipeline.py --data <folder with the four CSVs> --db clinical.db --report report.json
 ```
 
-Python 3.9+ and the standard library only. No packages, no network, no API keys.
+Python 3.9+ and the standard library only. No packages, no network, no API keys. The data folder is an argument, and nothing about patient ids, row counts or the answer is written into the code, so the same command runs on another folder with the same layout.
 
-The folder is an argument and nothing about patient IDs, row counts or the answer is
-written into the code, so the same command runs unchanged on another folder with the
-same four files.
+## What is in the repository
 
-Optional flags: `--sample N` (how many of the counted patients to list, default 5),
-`--verbose`.
+- `pipeline.py` - the pipeline: streaming ingest, the rejects table, and the one SQL statement that answers the question.
+- `report.json` - the output for the supplied data: the answer, the parameters used, rows loaded per file, every rejection reason with counts, the audit counts, and a sample of counted patients.
+- `verify_independent.py` - a second implementation of the same question in plain Python, with no SQLite and no shared code, used as the cross-check.
+- `tests/run_tests.py` - runs the pipeline on the fixture and checks the known answer.
+- `tests/fixture/` - the hand-built fixture: four small CSVs covering the rules the real extract never triggers.
+- `design_note.md` - the design decisions, the limits, and what was left out and why.
+- `ai_log.md` - what AI was used for, and what was changed or rejected.
+- `docs/index.html` - a page with the walkthrough video.
+- `docs/dumroo-demo.mp4` - the 54-second walkthrough.
 
-## Output
+## Demo
 
-* `report.json` — the answer, the parameters used, rows loaded per file, every
-  rejection reason with counts, supporting audit counts, and a sample of counted
-  patients with their first metformin date and first qualifying HbA1c.
-* the SQLite file — `patients`, `conditions`, `medications`, `observations` (normalised)
-  and `rejects`, where every dropped row is stored with its file, line number, patient
-  and the reason it was dropped.
+- Video: https://trisha5426.github.io/dumroo-clinical-platform/dumroo-demo.mp4
+- Page: https://trisha5426.github.io/dumroo-clinical-platform/
 
-## Tests
+## How the answer was verified
 
-```bash
-python3 tests/run_tests.py      # pipeline on a hand-built fixture, answer known to be 3
-python3 verify_independent.py   # second implementation, no SQLite, same question
+Two independent implementations agree on 66: the SQL pipeline, and `verify_independent.py`, which recomputes the question from the CSVs with no database.
+
+```
+python3 verify_independent.py <folder with the four CSVs>
 ```
 
-The fixture covers the rules the real extract never exercises: an under-18 patient, a
-patient with no diabetes code, an HbA1c on the same day as the first metformin, an
-HbA1c of exactly 5.7, a patient exactly 18 on the day metformin started, a duplicated
-observation row, a row with no date, and a row for a patient missing from
-`patients.csv`.
+A hand-built fixture with a known answer of 3 covers the rules the real extract never triggers: an under-18 patient, a patient with no diabetes code, an HbA1c on the same day as the first metformin, an HbA1c of exactly 5.7, a patient exactly 18 on the day metformin started, a duplicated observation row, a row with no date, and a row for a patient missing from `patients.csv`.
 
-## What the pipeline does
+```
+python3 tests/run_tests.py
+```
 
-1. **Ingest** the four files in a single streaming pass, 5,000 rows per batch.
-2. **Normalise** every date to the calendar date written in the file: `conditions`
-   stores dates, `medications` and `observations` store full UTC timestamps, and only
-   the date part is taken, with no timezone conversion.
-3. **Audit** every row it drops into `rejects` with a reason: exact duplicate row,
-   missing or unparseable date, missing patient id, or a patient id not present in
-   `patients.csv`. Nothing is dropped silently.
-4. **Answer** the question in one SQL statement, joining first-metformin-date,
-   type 2 diabetes (SNOMED `44054006`), qualifying HbA1c (LOINC `4548-4`, value > 5.7,
-   measured on a later day than the first metformin) and age at metformin start.
+The report also records the sensitivity: counting a same-day HbA1c gives 70, a threshold of 5.6 gives 68, 6.0 gives 36 and 6.5 gives 6. The threshold is a parameter in the code, not a literal buried in the query.
+
+## What the pipeline drops, and why
+
+Every row the pipeline will not load goes into a `rejects` table with its file, line number, patient id and the reason. Nothing is dropped silently.
+
+On the supplied data that is 1,249 rows, all of them exact duplicates in `observations.csv` (1,480,409 rows in, 1,479,160 loaded). The later copy is dropped and recorded. It does not change the answer, because the question counts patients rather than rows.
+
+The pipeline also rejects a missing or unparseable date, a missing patient id, and a patient id that is not in `patients.csv`. None of those occur in this extract; all three are exercised by the fixture.
 
 ## Data findings
 
-| File | Rows | Notes |
-|---|---|---|
-| patients.csv | 3,539 | no duplicate ids, no blank birthdates |
-| conditions.csv | 35,874 | dates only, no blank starts, no orphan patients |
-| medications.csv | 371,210 | full UTC timestamps, no duplicates, no orphans |
-| observations.csv | 1,480,409 | full UTC timestamps, **1,249 exact duplicate rows**, 108,308 text values |
-
-* Every metformin row in this extract uses one description,
-  `24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet` (28,065 rows), so
-  the match is `description LIKE '%metformin%'`. A `LIKE 'metformin%'` prefix would have
-  matched nothing here, because the string starts with "24 HR".
-* All 215 patients with a metformin row are adults at their first dose and all have the
-  diabetes code, so on this extract the age and diabetes conditions do not change the
-  count. They are implemented and tested on the fixture, and they would matter on a
-  different folder.
-* Removing the 1,249 duplicate observations does not change the answer, because the
-  question counts patients, not rows.
+- 1,889,783 rows loaded in total: patients 3,539, conditions 35,874, medications 371,210, observations 1,479,160.
+- 215 patients have a metformin row, 382 carry the type 2 diabetes code (SNOMED 44054006), 1,786 have an HbA1c (LOINC 4548-4), and 66 meet every condition.
+- Every metformin row in this extract uses one description, `24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet`, so the match is `description LIKE '%metformin%'`. A prefix match would have returned nothing.
+- Dates are taken as the calendar date written in the file, the first ten characters, with no timezone conversion. Converting a UTC timestamp to IST would move a large share of the evening rows onto the next day and change the answer.
 
 ## Limits
 
-* SQLite and a single process: correct and fast enough for 1.9 million rows, not a
-  production warehouse.
-* No de-identification step beyond not exporting identifying columns; the brief says the
-  data is synthetic.
-* The pipeline does not decide clinical meaning beyond the codes given in the brief.
-  Metformin is matched by description, not RxNorm code, because the brief describes the
-  rule in words ("any metformin row") and only one description exists here.
-* A numeric-typed observation whose value is not a number (for example `120/80`) is
-  kept with a NULL numeric value and counted in the report rather than dropped. There
-  are none of those in this extract, but a different folder may have them.
+- SQLite in one process: correct and fast enough for 1.9 million rows (about 14 seconds on a laptop), not a production warehouse.
+- No de-identification layer beyond not exporting identifying columns. The brief states the data is synthetic.
+- No web UI or dashboard. The brief asks for a pipeline, an answer and a design note, and the hours went into verification instead.
