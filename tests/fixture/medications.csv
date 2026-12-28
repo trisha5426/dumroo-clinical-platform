@@ -1,0 +1,9 @@
+START,STOP,PATIENT,PAYER,ENCOUNTER,CODE,DESCRIPTION,BASE_COST,PAYER_COVERAGE,DISPENSES,TOTALCOST,REASONCODE,REASONDESCRIPTION
+2020-01-01T09:00:00Z,,P1,PAY1,E1,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1.0,0.0,1,1.0,,
+2020-01-01T09:00:00Z,,P2,PAY1,E1,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1.0,0.0,1,1.0,,
+2020-01-01T09:00:00Z,,P3,PAY1,E1,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1.0,0.0,1,1.0,,
+2020-01-01T09:00:00Z,,P4,PAY1,E1,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1.0,0.0,1,1.0,,
+2020-01-01T09:00:00Z,,P5,PAY1,E1,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1.0,0.0,1,1.0,,
+2020-01-01T09:00:00Z,,P6,PAY1,E1,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1.0,0.0,1,1.0,,
+2020-01-01T09:00:00Z,,P7,PAY1,E1,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1.0,0.0,1,1.0,,
+2019-06-01T09:00:00Z,,P1,PAY1,E1,999,Amoxicillin 250 MG Oral Capsule,1.0,0.0,1,1.0,,

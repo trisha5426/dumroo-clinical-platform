@@ -1,0 +1,63 @@
+{
+  "question": "How many patients aged 18 or over when they started metformin, with type 2 diabetes, had at least one HbA1c above 5.7% after their first metformin date?",
+  "answer": 66,
+  "parameters": {
+    "t2dm_code": "44054006",
+    "hba1c_code": "4548-4",
+    "hba1c_threshold": 5.7,
+    "min_age": 18,
+    "metformin_match": "%metformin%"
+  },
+  "rows_loaded": {
+    "patients": 3539,
+    "conditions": 35874,
+    "medications": 371210,
+    "observations": 1479160
+  },
+  "rows_rejected": {
+    "exact duplicate row": 1249
+  },
+  "rejected_total": 1249,
+  "numeric_rows_kept_with_non_numeric_value": 0,
+  "audit": {
+    "patients_loaded": 3539,
+    "patients_with_any_metformin": 215,
+    "patients_with_t2dm_code": 382,
+    "patients_with_hba1c": 1786,
+    "patients_with_qualifying_hba1c": 66,
+    "deceased_before_first_metformin": 0
+  },
+  "sample_qualifying_patients": [
+    {
+      "patient_id": "080eb987-bdb0-952d-b625-405226ad21c4",
+      "birthdate": "1918-11-12",
+      "first_metformin": "1972-12-05",
+      "first_qualifying_hba1c": "1979-01-09"
+    },
+    {
+      "patient_id": "09680580-ea02-56a0-f8c2-4c707e8c5c36",
+      "birthdate": "1938-07-14",
+      "first_metformin": "1978-01-05",
+      "first_qualifying_hba1c": "2003-05-29"
+    },
+    {
+      "patient_id": "10cf0b8b-0095-d187-6422-cc5d3d31d57a",
+      "birthdate": "1968-04-24",
+      "first_metformin": "2015-05-27",
+      "first_qualifying_hba1c": "2018-06-13"
+    },
+    {
+      "patient_id": "11632f65-eb91-9b28-a091-bbd004f06438",
+      "birthdate": "1917-01-11",
+      "first_metformin": "1970-01-29",
+      "first_qualifying_hba1c": "1987-05-07"
+    },
+    {
+      "patient_id": "1267b835-f391-27a0-2137-ddff1003dce5",
+      "birthdate": "1979-12-26",
+      "first_metformin": "2017-03-16",
+      "first_qualifying_hba1c": "2018-03-22"
+    }
+  ],
+  "data_folder": "/downloads/dumroo-clinical/data/coherent-clinical-data-csv"
+}

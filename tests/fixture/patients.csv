@@ -1,0 +1,9 @@
+Id,BIRTHDATE,DEATHDATE,SSN,DRIVERS,PASSPORT,PREFIX,FIRST,LAST,SUFFIX,MAIDEN,MARITAL,RACE,ETHNICITY,GENDER
+P1,1990-05-10,,,FirstP1,LastP1,,,,white,nonhispanic,F
+P2,2010-05-10,,,FirstP2,LastP2,,,,white,nonhispanic,M
+P3,1980-05-10,,,FirstP3,LastP3,,,,white,nonhispanic,F
+P4,1980-05-10,,,FirstP4,LastP4,,,,white,nonhispanic,M
+P5,1980-05-10,,,FirstP5,LastP5,,,,white,nonhispanic,F
+P6,1980-05-10,,,FirstP6,LastP6,,,,white,nonhispanic,M
+P7,2002-01-01,,,FirstP7,LastP7,,,,white,nonhispanic,F
+P8,1980-05-10,,,FirstP8,LastP8,,,,white,nonhispanic,M
