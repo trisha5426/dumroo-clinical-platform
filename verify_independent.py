@@ -25,6 +25,8 @@ def main():
     for r in csv.DictReader(open(f"{DATA}/medications.csv", newline="", encoding="utf-8-sig")):
         if "metformin" in r["DESCRIPTION"].lower():
             p, d = r["PATIENT"], day(r["START"])
+            if not d:  # a metformin row with no start date cannot define a first dose
+                continue
             if p not in first_metformin or d < first_metformin[p]:
                 first_metformin[p] = d
 
@@ -39,11 +41,14 @@ def main():
             value = float(r["VALUE"])
         except ValueError:
             continue
-        if value > 5.7 and day(r["DATE"]) > first_metformin[r["PATIENT"]]:
+        observed = day(r["DATE"])
+        if not observed:  # skip a row with no date rather than crash on it
+            continue
+        if value > 5.7 and observed > first_metformin[r["PATIENT"]]:
             qualifying.add(r["PATIENT"])
 
     answer = {p for p in qualifying
-              if p in t2dm and age_on(birth[p], first_metformin[p]) >= 18}
+              if p in t2dm and p in birth and age_on(birth[p], first_metformin[p]) >= 18}
     print("patients with metformin:", len(first_metformin))
     print("with type 2 diabetes:", len(t2dm))
     print("with a qualifying HbA1c:", len(qualifying))
