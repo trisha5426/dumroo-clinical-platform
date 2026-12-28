@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Clinical Data Platform - Dumroo Hackathon 2026, Problem 3</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+main{max-width:880px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:28px;margin:0 0 6px}
+.sub{color:#8b949e;margin:0 0 24px}
+.answer{background:#161b22;border-left:4px solid #1d5c8f;padding:14px 18px;border-radius:4px;margin:0 0 28px}
+.answer b{color:#7ee787;font-size:18px}
+video{width:100%;border-radius:6px;background:#000;border:1px solid #30363d}
+ul{padding-left:20px;color:#c9d1d9}
+a{color:#79c0ff}
+</style></head><body><main>
+<h1>Mini Clinical Data Platform</h1>
+<p class="sub">Dumroo Hackathon 2026 &middot; Problem 3 &middot; Trisha Chauhan</p>
+<div class="answer"><b>Answer on the supplied data set: 66 patients</b><br>
+<span style="color:#8b949e">Patients aged 18 or over when they started metformin, with type 2 diabetes, who had at least one HbA1c above 5.7% on a later day than their first metformin.</span></div>
+<video controls preload="metadata" src="dumroo-demo.mp4"></video>
+<p class="sub" style="margin-top:14px">90-second walkthrough: the pipeline and the fixture tests running, and the answer and audit counts read out of <code>report.json</code>.</p>
+<ul>
+<li><a href="https://github.com/trisha5426/dumroo-clinical-platform">Repository</a>, Python 3 and SQLite, standard library only</li>
+<li><a href="https://github.com/trisha5426/dumroo-clinical-platform/blob/main/README.md">README</a> and <a href="https://github.com/trisha5426/dumroo-clinical-platform/blob/main/design_note.md">design note</a></li>
+<li>Every dropped row is kept in a rejects table with its file, line, patient and reason</li>
+</ul>
+</main></body></html>
